@@ -45,7 +45,7 @@ class Digitizer:
 
     def convert_to_ascii(self):
         font_size = 10
-        letters = [' ', '.', "'", '`', ',', ':', ';', 'i', 'l', 'I', 't', 'f', 'r', 'x', 'n', 'u', 'v', 'c', 'z', 'o', 'a', 'h', 'k', 'b', 'd', 'p', 'q', 'w', 'm', 'O', '0', 'Q', 'X', 'Y', 'U', 'J', 'C', 'L', '#', '8', '%', 'B', 'M', 'W', '@', '$']
+        letters = [' ', '.', ':', 'i', 'l', 'r', 'e', 'o', 'S', 'H', '#', '@']
 
         (w, h) = self.img.size
 
@@ -56,10 +56,10 @@ class Digitizer:
         final_size = (new_width * font_size, new_height *  font_size)
 
         self.make_grayscale()
-        self.adjust_contrast(5.0)
+        self.adjust_contrast(2.5)
         self.img = self.img.resize(sample_size)
 
-        ascii_img = Image.new('RGBA', final_size, color='#000')
+        ascii_img = Image.new('RGBA', final_size, color='gray')
 
         font = ImageFont.truetype('ibm-plex-mono.ttf', font_size)
         drawer = ImageDraw.Draw(ascii_img)
