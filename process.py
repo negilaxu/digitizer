@@ -1,6 +1,8 @@
 import glob
 import os
+
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
+
 
 class Digitizer:
     def __init__(self, filepath):
@@ -44,38 +46,39 @@ class Digitizer:
         drawer.multiline_text((32, 32), 'Test\nwatermark', font=font, fill=(255, 0, 0, 100))
 
     def convert_to_ascii(self):
-        font_size = 10
-        letters = [' ', '.', ':', 'i', 'l', 'r', 'e', 'o', 'S', 'H', '#', '@']
+      font_size = 10
+      letters = " .:-=+*#%@"
+      font = ImageFont.truetype('ibm-plex-mono.ttf', font_size)
 
-        (w, h) = self.img.size
+      cell_width = max(1, round(font.getlength('M')))
+      width, height = self.img.size
+      new_width = max(1, width // cell_width)
+      new_height = max(1, height // font_size)
 
-        new_width = int(w / font_size)
-        new_height = int(h / font_size)
+      self.make_grayscale()
+      self.adjust_contrast(2.5)
+      self.img = self.img.resize(
+          (new_width, new_height),
+          Image.Resampling.LANCZOS,
+      )
 
-        sample_size = (new_width, new_height)
-        final_size = (new_width * font_size, new_height *  font_size)
+      final_size = (new_width * cell_width, new_height * font_size)
+      ascii_img = Image.new('RGBA', final_size, color='black')
+      drawer = ImageDraw.Draw(ascii_img)
 
-        self.make_grayscale()
-        self.adjust_contrast(2.5)
-        self.img = self.img.resize(sample_size)
-
-        ascii_img = Image.new('RGBA', final_size, color='gray')
-
-        font = ImageFont.truetype('ibm-plex-mono.ttf', font_size)
-        drawer = ImageDraw.Draw(ascii_img)
-
-        for x in range(new_width):
+      for x in range(new_width):
           for y in range(new_height):
-            (r, g, b, a) = self.img.getpixel((x, y))
+              brightness = self.img.getpixel((x, y))[0] / 255
+              letter_num = round(brightness * (len(letters) - 1))
+              position = (x * cell_width, y * font_size)
+              drawer.text(
+                  position,
+                  letters[letter_num],
+                  font=font,
+                  fill=(255, 255, 255, 255),
+              )
 
-            brightness = r / 256
-            letter_num = int(len(letters) * brightness)
-            letter = letters[letter_num]
-
-            position = (x * font_size, y * font_size)
-            drawer.text(position, letter, font=font, fill=(255, 255, 255, 255))
-
-        self.img = ascii_img
+      self.img = ascii_img
 
     def save(self, output_filepath):
         print(f"Saved to: {output_filepath}")
